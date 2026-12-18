@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doomsday watchlist</title>
+<meta name="claude:search" content="An interactive checklist of Marvel movies and shows to watch before Avengers: Doomsday, in release order, based on Marvel's official Disney+ watchlist. Tick each title off as you go and see a progress bar and remaining runtime. Styled as a dark metallic Doctor Doom dossier. Also called a Marvel marathon checklist or MCU watch order.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: single narrow column, dossier-style rows with a big checkbox on the left. */
+:root{--bg:#eceee9;--panel:#f8f9f6;--ink:#17211b;--muted:#5d6a62;--accent:#2e6b4b;--gold:#9a7424;--line:#d3d8d0;--display:'Oswald','Arial Narrow',sans-serif;--body:'Source Sans 3',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101512;--panel:#18201b;--ink:#e5ebe5;--muted:#93a399;--accent:#5fc08a;--gold:#d2a94d;--line:#2a352e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101512;--panel:#18201b;--ink:#e5ebe5;--muted:#93a399;--accent:#5fc08a;--gold:#d2a94d;--line:#2a352e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:32px 16px 64px}
+h1{font:700 clamp(34px,8vw,56px)/1 var(--display);letter-spacing:.02em;text-transform:uppercase;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 24px;max-width:60ch}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:10px;margin-bottom:28px}
+.stat-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.stat b{font:700 22px var(--display);letter-spacing:.03em}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+</style>
+<main class="wrap">
+  <h1>Doomsday watchlist</h1>
+  <p class="sub">Built from Marvel's official Disney+ list, trimmed to what you haven't seen, in release order. Avengers: Doomsday opens Dec 18.</p>
+  <div class="stat" aria-live="polite">
+    <div class="stat-row"><span><b id="done">0</b> of <b id="total">0</b> watched</span><span>About <b id="left">0h</b> left</span></div>
+    <div class="bar" role="progressbar" aria-label="Watch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barwrap"><i id="fill"></i></div>
+  </div>
+</main>
+<style>
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:6px;transition:border-color .2s}
+.item label{display:grid;grid-template-columns:28px 1fr;gap:14px;padding:14px 16px;cursor:pointer;align-items:start}
+.item input{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:2px 0 0;border:2px solid var(--muted);border-radius:4px;background:transparent;display:grid;place-content:center;cursor:pointer}
+.item input::after{content:"";width:14px;height:8px;border-left:3px solid var(--bg);border-bottom:3px solid var(--bg);transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.item input:checked{background:var(--accent);border-color:var(--accent)}
+.item input:checked::after{opacity:1}
+.item input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.item.on{border-color:var(--accent)}
+.item.on .t{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.n{font:500 14px var(--display);color:var(--muted);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.t{font:700 21px/1.2 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.meta{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.why{margin:4px 0 0;font-size:16px}
+.tag{font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;border:1px solid var(--gold);color:var(--gold)}
+.tag.show{border-color:var(--accent);color:var(--accent)}
+h2{font:700 15px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:36px 0 12px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600}
+details ul{margin:10px 0 0;padding-left:20px;color:var(--muted)}
+.item.skip{opacity:.65;border-style:dashed;background:transparent}
+.srow{display:grid;grid-template-columns:28px 1fr;gap:14px;padding:12px 16px;align-items:center}
+.srow .n{text-align:center}
+.item.skip .t{font-size:17px;color:var(--muted)}
+.note{margin-top:12px;color:var(--muted);font-size:15px}
+.reset{margin-top:20px;font:600 15px var(--body);background:none;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:8px 14px;cursor:pointer}
+.reset:hover{color:var(--ink);border-color:var(--muted)}
+.reset:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<section class="wrap" style="padding-top:0">
+  <ol class="list" id="list"></ol>
+
+  <h2>About the dashed rows</h2>
+  <div class="note">Dashed rows are skipped on purpose. They have no checkbox and don't count toward your progress or time left. Tell me if you want one moved onto the list.</div>
+
+  <h2>Already watched</h2>
+  <details>
+    <summary>Counted as done, 14 titles</summary>
+    <ul>
+      <li>Everything through Doctor Strange (2016), including Captain America: The First Avenger and The Avengers</li>
+      <li>Thor: Ragnarok</li>
+      <li>Shang-Chi and the Legend of the Ten Rings</li>
+    </ul>
+  </details>
+  <button class="reset" id="reset" type="button">Clear all checks</button>
+</section>
+<script>
+const ALL=[
+{id:'gotg2',t:'Guardians of the Galaxy Vol. 2',y:2017,m:136,why:'Not on Marvel\'s list, but it sits in your release-order gap before Infinity War.',tag:'Tonight'},
+{id:'sh',t:'Spider-Man: Homecoming',y:2017,m:133,why:'The first Spider-Man solo film in the MCU. Added so No Way Home makes sense.'},
+{id:'bp',t:'Black Panther',y:2018,m:134,why:'Added so Wakanda Forever makes sense.'},
+{id:'iw',t:'Avengers: Infinity War',y:2018,m:149,why:'The first time every MCU group fights one enemy.'},
+{id:'aw',t:'Ant-Man and the Wasp',y:2018,skip:1},
+{id:'cm',t:'Captain Marvel',y:2019,skip:1},
+{id:'eg',t:'Avengers: Endgame Encore',y:2019,m:185,why:'The finale of the Infinity Saga. The re-release adds about four minutes of new Doomsday-related footage. If it isn\'t on Disney+, watch the standard cut (181 min).'},
+{id:'loki',t:'Loki (TV series)',y:2021,skip:1},
+{id:'ffh',t:'Spider-Man: Far From Home',y:2019,m:129,why:'The direct lead-in to No Way Home.'},
+{id:'nwh',t:'Spider-Man: No Way Home',y:2021,m:148,why:'A multiverse story about torn realities and the cost of mending them.'},
+{id:'mom',t:'Doctor Strange in the Multiverse of Madness',y:2022,m:126,why:'Marvel lists it as Doomsday setup.'},
+{id:'tlt',t:'Thor: Love and Thunder',y:2022,skip:1},
+{id:'wf',t:'Black Panther: Wakanda Forever',y:2022,m:161,why:'Marvel lists it as Doomsday setup.'},
+{id:'mv',t:'The Marvels',y:2023,skip:1},
+{id:'dw',t:'Deadpool & Wolverine',y:2024,skip:1},
+{id:'bnw',t:'Captain America: Brave New World',y:2025,m:118,why:'Marvel lists it as Doomsday setup.'},
+{id:'tb',t:'Thunderbolts*',y:2025,m:127,why:'Marvel lists it as Doomsday setup.'},
+{id:'f4',t:'The Fantastic Four: First Steps',y:2025,m:115,why:'Introduces the Fantastic Four. Watch it last before Doomsday.'},
+{id:'vq',t:'VisionQuest (TV series)',y:2026,skip:1}
+];
+const ITEMS=ALL.filter(x=>!x.skip);
+const KEY='doomsday-checks-v1';
+let checked={};
+try{checked=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){checked={}}
+const list=document.getElementById('list');
+function fmt(m){const h=Math.floor(m/60),r=m%60;return h?(r?h+'h '+r+'m':h+'h'):r+'m'}
+let num=0;
+ALL.forEach(it=>{
+  const li=document.createElement('li');li.className='item';li.id='row-'+it.id;
+  if(it.skip){li.classList.add('skip');li.innerHTML='<div class="srow"><span class="n">&ndash;</span><span><span class="head"><span class="t"></span><span class="tag">Skipped</span></span><span class="meta">'+it.y+'</span></span></div>';li.querySelector('.t').textContent=it.t;list.appendChild(li);return}
+  const i=num++;
+  const run=it.note||fmt(it.m);
+  li.innerHTML='<label for="c-'+it.id+'"><input type="checkbox" id="c-'+it.id+'"><span><span class="head"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t"></span>'+(it.tag?'<span class="tag'+(it.show?' show':'')+'">'+it.tag+'</span>':'')+'</span><span class="meta">'+it.y+' &middot; '+run+'</span><p class="why"></p></span></label>';
+  li.querySelector('.t').textContent=it.t;
+  li.querySelector('.why').textContent=it.why;
+  list.appendChild(li);
+  const cb=li.querySelector('input');
+  cb.checked=!!checked[it.id];
+  cb.addEventListener('change',()=>{checked[it.id]=cb.checked;save();render()});
+});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(checked))}catch(e){}
+  window.claude?.hot?.snapshot(()=>({checked}))}
+function render(){
+  let d=0,left=0;
+  ITEMS.forEach(it=>{const on=!!checked[it.id];document.getElementById('row-'+it.id).classList.toggle('on',on);if(on)d++;else left+=it.m});
+  document.getElementById('done').textContent=d;
+  document.getElementById('total').textContent=ITEMS.length;
+  document.getElementById('left').textContent=d===ITEMS.length?'0h':fmt(left);
+  const p=Math.round(d/ITEMS.length*100);
+  document.getElementById('fill').style.width=p+'%';
+  document.getElementById('barwrap').setAttribute('aria-valuenow',p);
+}
+document.getElementById('reset').addEventListener('click',()=>{
+  checked={};ITEMS.forEach(it=>{document.getElementById('c-'+it.id).checked=false});save();render()});
+function start(data){
+  if(data&&data.checked){checked=Object.assign({},checked,data.checked);ITEMS.forEach(it=>{document.getElementById('c-'+it.id).checked=!!checked[it.id]})}
+  render();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>

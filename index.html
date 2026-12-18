@@ -71,6 +71,8 @@ h1 span{color:var(--gold)}
 .why{margin:6px 0 0;font-size:16px;color:var(--muted)}
 .tag{font:700 13px var(--cond);letter-spacing:.14em;text-transform:uppercase;padding:2px 10px;background:var(--gold);color:#111;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
 .tag.opt{background:var(--line);color:var(--ink)}
+.item.dim{opacity:.55;border-style:dashed;border-left:8px dashed var(--line);background:transparent}
+.item.dim:hover{transform:none;background:transparent}
 [hidden]{display:none!important}
 .tag.tv{background:var(--red);color:#fff}
 .sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font:600 16px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
@@ -215,7 +217,9 @@ function render(){
   let d=0,left=0,n=0,optLeft=0;
   ITEMS.forEach(it=>{
     const on=!!checked[it.id];
-    document.getElementById('row-'+it.id).classList.toggle('on',on);
+    const row=document.getElementById('row-'+it.id);
+    row.classList.toggle('on',on);
+    row.classList.toggle('dim',!!it.opt&&!optOn);
     if(it.opt&&!on)optLeft+=it.m;
     if(it.opt&&!optOn)return;
     n++;if(on)d++;else left+=it.m;

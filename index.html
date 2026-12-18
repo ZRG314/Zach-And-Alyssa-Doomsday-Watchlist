@@ -3,80 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Doomsday watchlist</title>
-<meta name="claude:search" content="An interactive checklist of Marvel movies and shows to watch before Avengers: Doomsday, in release order, based on Marvel's official Disney+ watchlist. Tick each title off as you go and see a progress bar and remaining runtime. Styled as a dark metallic Doctor Doom dossier. Also called a Marvel marathon checklist or MCU watch order.">
+<title>Zach and Alyssa Doomsday Watchlist</title>
+<meta name="claude:search" content="A comic-book styled checklist of Marvel movies to watch before Avengers: Doomsday, in release order, for two viewers. Tick off each title and watch the progress bar and remaining runtime update. Red, black and gold with halftone dots. Also called an MCU marathon checklist or Marvel watch order.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Layout: single narrow column, dossier-style rows with a big checkbox on the left. */
-:root{--bg:#eceee9;--panel:#f8f9f6;--ink:#17211b;--muted:#5d6a62;--accent:#2e6b4b;--gold:#9a7424;--line:#d3d8d0;--display:'Oswald','Arial Narrow',sans-serif;--body:'Source Sans 3',system-ui,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101512;--panel:#18201b;--ink:#e5ebe5;--muted:#93a399;--accent:#5fc08a;--gold:#d2a94d;--line:#2a352e;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#101512;--panel:#18201b;--ink:#e5ebe5;--muted:#93a399;--accent:#5fc08a;--gold:#d2a94d;--line:#2a352e;color-scheme:dark}
+/* Plan: dark comic-book page. Red slab header, halftone dots, angled cards, gold for highlights, Doom green for done. */
+:root{--bg:#0a0a0c;--panel:#16161a;--panel2:#1e1e24;--ink:#f4f1ea;--muted:#a09fa8;--red:#e62429;--red-d:#9d1519;--gold:#f2b632;--green:#3fb97a;--line:#2c2c34;--display:'Anton','Impact',sans-serif;--cond:'Barlow Condensed','Arial Narrow',sans-serif;--body:'Barlow',system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body)}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:400 17px/1.5 var(--body);background:
+radial-gradient(circle at 1px 1px,rgba(230,36,41,.22) 1.2px,transparent 1.6px) 0 0/14px 14px,
+radial-gradient(ellipse at 50% -10%,rgba(230,36,41,.28),transparent 60%),var(--bg);background-attachment:fixed;min-height:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.wrap{max-width:720px;margin:0 auto;padding:32px 16px 64px}
-h1{font:700 clamp(34px,8vw,56px)/1 var(--display);letter-spacing:.02em;text-transform:uppercase;margin:0 0 8px;text-wrap:balance}
-.sub{color:var(--muted);margin:0 0 24px;max-width:60ch}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:10px;margin-bottom:28px}
-.stat-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
-.stat b{font:700 22px var(--display);letter-spacing:.03em}
-.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{padding:36px 0 8px}
+.kicker{display:inline-block;background:var(--red);color:#fff;font:700 16px var(--cond);letter-spacing:.2em;text-transform:uppercase;padding:6px 18px 6px 14px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+h1{font:400 clamp(44px,12vw,92px)/.92 var(--display);text-transform:uppercase;margin:14px 0 6px;letter-spacing:.01em;text-wrap:balance;text-shadow:4px 4px 0 var(--red-d)}
+h1 span{color:var(--gold)}
+.sub{font:600 18px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 24px}
+.stat{position:relative;background:var(--panel);border:2px solid var(--ink);padding:18px 20px;display:grid;gap:12px;margin-bottom:30px;box-shadow:8px 8px 0 var(--red)}
+.stat-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 19px var(--cond);letter-spacing:.08em;text-transform:uppercase;font-variant-numeric:tabular-nums;color:var(--muted)}
+.stat b{font:400 34px var(--display);color:var(--ink);letter-spacing:.02em;margin:0 4px}
+.bar{height:16px;background:var(--bg);border:2px solid var(--line);transform:skewX(-18deg);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .4s}
 </style>
 <main class="wrap">
-  <h1>Doomsday watchlist</h1>
-  <p class="sub">Built from Marvel's official Disney+ list, trimmed to what you haven't seen, in release order. Avengers: Doomsday opens Dec 18.</p>
+  <header>
+    <span class="kicker">Zach &amp; Alyssa</span>
+    <h1>Doomsday <span>Watchlist</span></h1>
+    <p class="sub">Avengers: Doomsday &middot; Dec 18, 2026 &middot; Release order</p>
+  </header>
   <div class="stat" aria-live="polite">
     <div class="stat-row"><span><b id="done">0</b> of <b id="total">0</b> watched</span><span>About <b id="left">0h</b> left</span></div>
     <div class="bar" role="progressbar" aria-label="Watch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barwrap"><i id="fill"></i></div>
   </div>
 </main>
 <style>
-.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.item{background:var(--panel);border:1px solid var(--line);border-radius:6px;transition:border-color .2s}
-.item label{display:grid;grid-template-columns:28px 1fr;gap:14px;padding:14px 16px;cursor:pointer;align-items:start}
-.item input{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:2px 0 0;border:2px solid var(--muted);border-radius:4px;background:transparent;display:grid;place-content:center;cursor:pointer}
-.item input::after{content:"";width:14px;height:8px;border-left:3px solid var(--bg);border-bottom:3px solid var(--bg);transform:rotate(-45deg) translate(1px,-1px);opacity:0}
-.item input:checked{background:var(--accent);border-color:var(--accent)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.item{position:relative;background:var(--panel);border:2px solid var(--line);border-left:8px solid var(--red);transition:border-color .2s,transform .15s,background .2s}
+.item:hover{transform:translateX(3px);background:var(--panel2)}
+.item label{display:grid;grid-template-columns:34px 1fr;gap:16px;padding:16px 18px;cursor:pointer;align-items:start}
+.item input{appearance:none;-webkit-appearance:none;width:34px;height:34px;margin:0;border:3px solid var(--ink);background:var(--bg);display:grid;place-content:center;cursor:pointer;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}
+.item input::after{content:"";width:16px;height:9px;border-left:4px solid #fff;border-bottom:4px solid #fff;transform:rotate(-45deg) translate(1px,-2px);opacity:0}
+.item input:checked{background:var(--green);border-color:var(--green)}
 .item input:checked::after{opacity:1}
-.item input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.item.on{border-color:var(--accent)}
-.item.on .t{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
-.head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-.n{font:500 14px var(--display);color:var(--muted);letter-spacing:.06em;font-variant-numeric:tabular-nums}
-.t{font:700 21px/1.2 var(--display);letter-spacing:.02em;text-transform:uppercase}
-.meta{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-.why{margin:4px 0 0;font-size:16px}
-.tag{font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;border:1px solid var(--gold);color:var(--gold)}
-.tag.show{border-color:var(--accent);color:var(--accent)}
-h2{font:700 15px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:36px 0 12px}
-details{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px}
-summary{cursor:pointer;font-weight:600}
-details ul{margin:10px 0 0;padding-left:20px;color:var(--muted)}
-.item.skip{opacity:.65;border-style:dashed;background:transparent}
-.srow{display:grid;grid-template-columns:28px 1fr;gap:14px;padding:12px 16px;align-items:center}
-.srow .n{text-align:center}
-.item.skip .t{font-size:17px;color:var(--muted)}
-.note{margin-top:12px;color:var(--muted);font-size:15px}
-.reset{margin-top:20px;font:600 15px var(--body);background:none;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:8px 14px;cursor:pointer}
-.reset:hover{color:var(--ink);border-color:var(--muted)}
-.reset:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.item input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.item.on{border-left-color:var(--green);opacity:.8}
+.item.on .t{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--green);color:var(--muted)}
+.head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.n{font:400 20px var(--display);color:var(--red);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.t{font:400 clamp(21px,5vw,28px)/1.1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.meta{display:block;margin-top:2px;font:600 16px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-variant-numeric:tabular-nums}
+.why{margin:6px 0 0;font-size:16px;color:var(--muted)}
+.tag{font:700 13px var(--cond);letter-spacing:.14em;text-transform:uppercase;padding:2px 10px;background:var(--gold);color:#111;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.item.skip{background:transparent;border-style:dashed;border-left:8px dashed var(--line);opacity:.55}
+.item.skip:hover{transform:none;background:transparent}
+.srow{display:grid;grid-template-columns:34px 1fr;gap:16px;padding:12px 18px;align-items:center}
+.srow .n{text-align:center;color:var(--muted)}
+.item.skip .t{font-size:19px;color:var(--muted)}
+.item.skip .tag{background:var(--line);color:var(--muted)}
+.item.skip .meta{color:var(--muted)}
+h2{font:400 22px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin:40px 0 12px}
+h2::after{content:"";display:block;width:56px;height:5px;background:var(--red);margin-top:6px}
+details{background:var(--panel);border:2px solid var(--line);padding:14px 18px}
+summary{cursor:pointer;font:600 18px var(--cond);letter-spacing:.08em;text-transform:uppercase}
+details ul{margin:12px 0 0;padding-left:20px;color:var(--muted)}
+.note{color:var(--muted);font-size:16px}
+.reset{margin:28px 0 64px;font:700 16px var(--cond);letter-spacing:.14em;text-transform:uppercase;background:none;color:var(--ink);border:2px solid var(--ink);padding:10px 20px;cursor:pointer;transition:background .15s,color .15s}
+.reset:hover{background:var(--ink);color:var(--bg)}
+.reset:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </style>
-<section class="wrap" style="padding-top:0">
+<section class="wrap">
   <ol class="list" id="list"></ol>
 
   <h2>About the dashed rows</h2>
-  <div class="note">Dashed rows are skipped on purpose. They have no checkbox and don't count toward your progress or time left. Tell me if you want one moved onto the list.</div>
+  <div class="note">Dashed rows are skipped on purpose. They have no checkbox and don't count toward your progress or time left.</div>
 
   <h2>Already watched</h2>
   <details>
-    <summary>Counted as done, 14 titles</summary>
+    <summary>Counted as done</summary>
     <ul>
       <li>Everything through Doctor Strange (2016), including Captain America: The First Avenger and The Avengers</li>
       <li>Thor: Ragnarok</li>
@@ -118,8 +129,7 @@ ALL.forEach(it=>{
   const li=document.createElement('li');li.className='item';li.id='row-'+it.id;
   if(it.skip){li.classList.add('skip');li.innerHTML='<div class="srow"><span class="n">&ndash;</span><span><span class="head"><span class="t"></span><span class="tag">Skipped</span></span><span class="meta">'+it.y+'</span></span></div>';li.querySelector('.t').textContent=it.t;list.appendChild(li);return}
   const i=num++;
-  const run=it.note||fmt(it.m);
-  li.innerHTML='<label for="c-'+it.id+'"><input type="checkbox" id="c-'+it.id+'"><span><span class="head"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t"></span>'+(it.tag?'<span class="tag'+(it.show?' show':'')+'">'+it.tag+'</span>':'')+'</span><span class="meta">'+it.y+' &middot; '+run+'</span><p class="why"></p></span></label>';
+  li.innerHTML='<label for="c-'+it.id+'"><input type="checkbox" id="c-'+it.id+'"><span><span class="head"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t"></span>'+(it.tag?'<span class="tag">'+it.tag+'</span>':'')+'</span><span class="meta">'+it.y+' &middot; '+fmt(it.m)+'</span><p class="why"></p></span></label>';
   li.querySelector('.t').textContent=it.t;
   li.querySelector('.why').textContent=it.why;
   list.appendChild(li);

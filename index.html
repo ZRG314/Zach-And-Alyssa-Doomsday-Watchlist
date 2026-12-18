@@ -157,11 +157,11 @@ details ul.done{list-style:none;padding:0}
   </div>
   <div class="sortbar" role="group" aria-label="Sort order"><span>Sort by</span>
     <button class="sbtn on" id="sort-release" type="button" aria-pressed="true">Release order</button>
-    <button class="sbtn" id="sort-story" type="button" aria-pressed="false">Story order</button>
+    <button class="sbtn" id="sort-story" type="button" aria-pressed="false">Chronological order</button>
     <label class="tvtoggle" for="tv-on"><input type="checkbox" id="tv-on"> Show TV shows</label>
   </div>
   <div id="flist"></div>
-  <p class="note" style="margin:28px 0 64px">Every MCU movie and Disney+ series, sorted by release order or by in-universe story order. Show hours are season totals from marvelwatchlist.com. I Am Groot and The Daily Bugle are left out because they're short clips. Runtimes are approximate, and Brand New Day's comes from theater listings. Checks here and on the Watchlist tab stay in sync.</p>
+  <p class="note" style="margin:28px 0 64px">Every MCU movie and Disney+ series, sorted by release order or by in-universe chronological order. Show hours are season totals from marvelwatchlist.com. I Am Groot and The Daily Bugle are left out because they're short clips. Runtimes are approximate, and Brand New Day's comes from theater listings. Checks here and on the Watchlist tab stay in sync.</p>
 </section>
 <script>
 const ALL=[
@@ -256,7 +256,7 @@ let showTV=false;
 try{showTV=localStorage.getItem('doomsday-tv-v1')==='1'}catch(e){}
 function buildFull(){
 flist.innerHTML='';
-const groups=sortMode==='release'?FULL:[['Story order',CHRONO.map(id=>FLAT[id])]];
+const groups=sortMode==='release'?FULL:[['Chronological order',CHRONO.map(id=>FLAT[id])]];
 groups.forEach(([ph,films])=>{
   if(sortMode==='release'){const h=document.createElement('h3');h.className='phase';h.textContent=ph;flist.appendChild(h)}
   const ul=document.createElement('ul');ul.className='flist';

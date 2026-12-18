@@ -31,6 +31,9 @@ h1 span{color:var(--gold)}
 .stat-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 19px var(--cond);letter-spacing:.08em;text-transform:uppercase;font-variant-numeric:tabular-nums;color:var(--muted)}
 .stat b{font:400 34px var(--display);color:var(--ink);letter-spacing:.02em;margin:0 4px}
 .bar{height:16px;background:var(--bg);border:2px solid var(--line);transform:skewX(-18deg);overflow:hidden}
+.opt-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 16px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
+.opt-row label{display:flex;gap:10px;align-items:center;cursor:pointer}
+.opt-row input{width:20px;height:20px;accent-color:var(--red);cursor:pointer}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .4s}
 </style>
 <main class="wrap">
@@ -42,6 +45,7 @@ h1 span{color:var(--gold)}
   <div class="stat" aria-live="polite">
     <div class="stat-row"><span><b id="done">0</b> of <b id="total">0</b> watched</span><span>About <b id="left">0h</b> left</span></div>
     <div class="bar" role="progressbar" aria-label="Watch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barwrap"><i id="fill"></i></div>
+    <div class="opt-row"><label for="opt-on"><input type="checkbox" id="opt-on" checked> Count optional titles</label><span id="optleft"></span></div>
   </div>
 </main>
 <style>
@@ -157,15 +161,26 @@ ALL.forEach(it=>{
 function save(){try{localStorage.setItem(KEY,JSON.stringify(checked))}catch(e){}
   window.claude?.hot?.snapshot(()=>({checked}))}
 function render(){
-  let d=0,left=0;
-  ITEMS.forEach(it=>{const on=!!checked[it.id];document.getElementById('row-'+it.id).classList.toggle('on',on);if(on)d++;else left+=it.m});
+  const optOn=document.getElementById('opt-on').checked;
+  let d=0,left=0,n=0,optLeft=0;
+  ITEMS.forEach(it=>{
+    const on=!!checked[it.id];
+    document.getElementById('row-'+it.id).classList.toggle('on',on);
+    if(it.opt&&!on)optLeft+=it.m;
+    if(it.opt&&!optOn)return;
+    n++;if(on)d++;else left+=it.m;
+  });
   document.getElementById('done').textContent=d;
-  document.getElementById('total').textContent=ITEMS.length;
-  document.getElementById('left').textContent=d===ITEMS.length?'0h':fmt(left);
-  const p=Math.round(d/ITEMS.length*100);
+  document.getElementById('total').textContent=n;
+  document.getElementById('left').textContent=left?fmt(left):'0h';
+  document.getElementById('optleft').textContent=optLeft?('Optional titles left: '+fmt(optLeft)):'No optional titles left';
+  const p=n?Math.round(d/n*100):0;
   document.getElementById('fill').style.width=p+'%';
   document.getElementById('barwrap').setAttribute('aria-valuenow',p);
 }
+const optBox=document.getElementById('opt-on');
+try{optBox.checked=localStorage.getItem('doomsday-opt-v1')!=='0'}catch(e){}
+optBox.addEventListener('change',()=>{try{localStorage.setItem('doomsday-opt-v1',optBox.checked?'1':'0')}catch(e){}render()});
 document.getElementById('reset').addEventListener('click',()=>{
   checked={};ITEMS.forEach(it=>{document.getElementById('c-'+it.id).checked=false});save();render()});
 function start(data){

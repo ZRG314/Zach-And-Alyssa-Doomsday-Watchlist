@@ -42,7 +42,11 @@ h1 span{color:var(--gold)}
     <h1>Doomsday <span>Watchlist</span></h1>
     <p class="sub">Avengers: Doomsday &middot; Dec 18, 2026 &middot; Release order</p>
   </header>
-  <div class="stat" aria-live="polite">
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button class="tab on" role="tab" id="tab-watch" aria-selected="true" aria-controls="sec-watch" type="button">Watchlist</button>
+    <button class="tab" role="tab" id="tab-full" aria-selected="false" aria-controls="sec-full" type="button">Full MCU</button>
+  </nav>
+  <div class="stat" id="stat-watch" aria-live="polite">
     <div class="stat-row"><span><b id="done">0</b> of <b id="total">0</b> watched</span><span>About <b id="left">0h</b> left</span></div>
     <div class="bar" role="progressbar" aria-label="Watch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barwrap"><i id="fill"></i></div>
     <div class="opt-row"><label for="opt-on"><input type="checkbox" id="opt-on" checked> Count optional titles</label><span id="optleft"></span></div>
@@ -67,6 +71,25 @@ h1 span{color:var(--gold)}
 .why{margin:6px 0 0;font-size:16px;color:var(--muted)}
 .tag{font:700 13px var(--cond);letter-spacing:.14em;text-transform:uppercase;padding:2px 10px;background:var(--gold);color:#111;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
 .tag.opt{background:var(--line);color:var(--ink)}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin:0 0 24px}
+.tab{font:400 22px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--panel);border:2px solid var(--line);padding:10px 26px 10px 20px;cursor:pointer;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);transition:color .15s,background .15s}
+.tab:hover{color:var(--ink)}
+.tab.on{background:var(--red);border-color:var(--red);color:#fff}
+.tab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.phase{font:400 22px var(--display);letter-spacing:.06em;text-transform:uppercase;margin:28px 0 10px;color:var(--gold)}
+.flist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.frow{background:var(--panel);border:2px solid var(--line);border-left:6px solid var(--red)}
+.frow.on{border-left-color:var(--green);opacity:.8}
+.frow label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;cursor:pointer}
+.frow input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border:3px solid var(--ink);background:var(--bg);display:grid;place-content:center;cursor:pointer;flex:none}
+.frow input::after{content:"";width:12px;height:6px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.frow input:checked{background:var(--green);border-color:var(--green)}
+.frow input:checked::after{opacity:1}
+.frow input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.frow .ft{font:400 19px var(--display);letter-spacing:.02em;text-transform:uppercase;flex:1 1 200px}
+.frow.on .ft{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--green);text-decoration-thickness:2px}
+.fm{font:600 15px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
 .item.skip{background:transparent;border-style:dashed;border-left:8px dashed var(--line);opacity:.55}
 .item.skip:hover{transform:none;background:transparent}
 .srow{display:grid;grid-template-columns:34px 1fr;gap:16px;padding:12px 18px;align-items:center}
@@ -88,7 +111,7 @@ details ul.done{list-style:none;padding:0}
 .reset:hover{background:var(--ink);color:var(--bg)}
 .reset:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </style>
-<section class="wrap">
+<section class="wrap" id="sec-watch" role="tabpanel">
   <ol class="list" id="list"></ol>
 
   <h2>About the dashed rows</h2>
@@ -116,6 +139,14 @@ details ul.done{list-style:none;padding:0}
     </ul>
   </details>
   <button class="reset" id="reset" type="button">Clear all checks</button>
+</section>
+<section class="wrap" id="sec-full" role="tabpanel" hidden>
+  <div class="stat" aria-live="polite">
+    <div class="stat-row"><span><b id="fdone">0</b> of <b id="ftotal">0</b> movies seen</span><span><b id="fhrs">0h</b> watched</span></div>
+    <div class="bar" role="progressbar" aria-label="Full MCU progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fbarwrap"><i id="ffill"></i></div>
+  </div>
+  <div id="flist"></div>
+  <p class="note" style="margin:28px 0 64px">Every MCU movie in release order. Runtimes are approximate, and Brand New Day's comes from theater listings. Checks here and on the Watchlist tab stay in sync.</p>
 </section>
 <script>
 const ALL=[
@@ -177,12 +208,74 @@ function render(){
   const p=n?Math.round(d/n*100):0;
   document.getElementById('fill').style.width=p+'%';
   document.getElementById('barwrap').setAttribute('aria-valuenow',p);
+  renderFull();
 }
 const optBox=document.getElementById('opt-on');
 try{optBox.checked=localStorage.getItem('doomsday-opt-v1')!=='0'}catch(e){}
 optBox.addEventListener('change',()=>{try{localStorage.setItem('doomsday-opt-v1',optBox.checked?'1':'0')}catch(e){}render()});
 document.getElementById('reset').addEventListener('click',()=>{
   checked={};ITEMS.forEach(it=>{document.getElementById('c-'+it.id).checked=false});save();render()});
+/* Full MCU tab. Entries: [id, title, year, minutes, seen before today]. Ids that match the watchlist share its checks. */
+const FULL=[
+['Phase 1',[['iron','Iron Man',2008,126,1],['hulk','The Incredible Hulk',2008,112,0],['im2','Iron Man 2',2010,124,1],['thor','Thor',2011,115,1],['ca1','Captain America: The First Avenger',2011,124,1],['avg','The Avengers',2012,143,1]]],
+['Phase 2',[['im3','Iron Man 3',2013,130,1],['tdw','Thor: The Dark World',2013,112,1],['tws','Captain America: The Winter Soldier',2014,136,1],['gotg1','Guardians of the Galaxy',2014,121,1],['aou','Avengers: Age of Ultron',2015,141,1],['ant','Ant-Man',2015,117,1]]],
+['Phase 3',[['cw','Captain America: Civil War',2016,147,1],['ds','Doctor Strange',2016,115,1],['gotg2','Guardians of the Galaxy Vol. 2',2017,136,0],['sh','Spider-Man: Homecoming',2017,133,0],['rag','Thor: Ragnarok',2017,130,1],['bp','Black Panther',2018,134,0],['iw','Avengers: Infinity War',2018,149,0],['aw','Ant-Man and the Wasp',2018,118,0],['cm','Captain Marvel',2019,123,0],['eg','Avengers: Endgame',2019,181,0],['ffh','Spider-Man: Far From Home',2019,129,0]]],
+['Phase 4',[['bw','Black Widow',2021,134,0],['sc','Shang-Chi and the Legend of the Ten Rings',2021,132,1],['et','Eternals',2021,156,0],['nwh','Spider-Man: No Way Home',2021,148,0],['mom','Doctor Strange in the Multiverse of Madness',2022,126,0],['tlt','Thor: Love and Thunder',2022,119,0],['wf','Black Panther: Wakanda Forever',2022,161,0]]],
+['Phase 5',[['aq','Ant-Man and the Wasp: Quantumania',2023,125,0],['gotg3','Guardians of the Galaxy Vol. 3',2023,150,0],['mv','The Marvels',2023,105,0],['dw','Deadpool & Wolverine',2024,128,0],['bnw','Captain America: Brave New World',2025,118,0],['tb','Thunderbolts*',2025,127,0]]],
+['Phase 6',[['f4','The Fantastic Four: First Steps',2025,115,0],['bnd','Spider-Man: Brand New Day',2026,150,0]]]
+];
+const WLIDS=new Set(ITEMS.map(x=>x.id));
+const SKIPIDS=new Set(ALL.filter(x=>x.skip).map(x=>x.id));
+const OPTIDS=new Set(ITEMS.filter(x=>x.opt).map(x=>x.id));
+const FKEY='doomsday-full-v1';
+let fchecked=null;
+try{fchecked=JSON.parse(localStorage.getItem(FKEY)||'null')}catch(e){fchecked=null}
+if(!fchecked||typeof fchecked!=='object'){fchecked={};FULL.forEach(p=>p[1].forEach(f=>{if(f[4])fchecked[f[0]]=true}))}
+const flist=document.getElementById('flist');
+FULL.forEach(([ph,films])=>{
+  const h=document.createElement('h3');h.className='phase';h.textContent=ph;flist.appendChild(h);
+  const ul=document.createElement('ul');ul.className='flist';
+  films.forEach(([id,t,y,m])=>{
+    const li=document.createElement('li');li.className='frow';
+    const tags=(WLIDS.has(id)?'<span class="tag">Watchlist</span>':'')+(OPTIDS.has(id)?'<span class="tag opt">Optional</span>':'')+(SKIPIDS.has(id)?'<span class="tag opt">Skipped</span>':'');
+    li.innerHTML='<label><input type="checkbox" id="f-'+id+'"><span class="ft"></span>'+tags+'<span class="fm">'+y+' &middot; '+fmt(m)+'</span></label>';
+    li.querySelector('.ft').textContent=t;
+    ul.appendChild(li);
+    li.querySelector('input').addEventListener('change',e=>{
+      if(WLIDS.has(id)){checked[id]=e.target.checked;const w=document.getElementById('c-'+id);if(w)w.checked=e.target.checked;save();render()}
+      else{fchecked[id]=e.target.checked;try{localStorage.setItem(FKEY,JSON.stringify(fchecked))}catch(x){}renderFull()}
+    });
+  });
+  flist.appendChild(ul);
+});
+function renderFull(){
+  let n=0,d=0,mins=0;
+  FULL.forEach(p=>p[1].forEach(([id,t,y,m])=>{
+    n++;
+    const on=WLIDS.has(id)?!!checked[id]:!!fchecked[id];
+    const cb=document.getElementById('f-'+id);
+    cb.checked=on;cb.closest('.frow').classList.toggle('on',on);
+    if(on){d++;mins+=m}
+  }));
+  document.getElementById('fdone').textContent=d;
+  document.getElementById('ftotal').textContent=n;
+  document.getElementById('fhrs').textContent=fmt(mins);
+  const p=n?Math.round(d/n*100):0;
+  document.getElementById('ffill').style.width=p+'%';
+  document.getElementById('fbarwrap').setAttribute('aria-valuenow',p);
+}
+function showTab(name){
+  const full=name==='full';
+  document.getElementById('sec-watch').hidden=full;
+  document.getElementById('stat-watch').hidden=full;
+  document.getElementById('sec-full').hidden=!full;
+  [['watch',!full],['full',full]].forEach(([k,on])=>{
+    const b=document.getElementById('tab-'+k);
+    b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');
+  });
+}
+document.getElementById('tab-watch').addEventListener('click',()=>showTab('watch'));
+document.getElementById('tab-full').addEventListener('click',()=>showTab('full'));
 function start(data){
   if(data&&data.checked){checked=Object.assign({},checked,data.checked);ITEMS.forEach(it=>{document.getElementById('c-'+it.id).checked=!!checked[it.id]})}
   render();

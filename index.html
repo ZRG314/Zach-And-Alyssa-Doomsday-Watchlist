@@ -164,7 +164,7 @@ details ul.done{list-style:none;padding:0}
     <label class="tvtoggle" for="tv-on"><input type="checkbox" id="tv-on"> Show TV shows</label>
   </div>
   <div id="flist"></div>
-  <details id="hidden-box" hidden style="margin-top:24px"><summary id="hidden-sum">Hidden shows (0)</summary><ul class="done" id="hidden-list"></ul></details>
+  <details id="hidden-box" hidden style="margin-top:24px"><summary id="hidden-sum">Hidden titles (0)</summary><ul class="done" id="hidden-list"></ul></details>
   <p class="note" style="margin:28px 0 64px">Every MCU movie and Disney+ series, sorted by release order or by in-universe chronological order. Show hours are season totals from marvelwatchlist.com. I Am Groot and The Daily Bugle are left out because they're short clips. Runtimes are approximate, and Brand New Day's comes from theater listings. Checks here and on the Watchlist tab stay in sync.</p>
 </section>
 <script>
@@ -258,8 +258,9 @@ const CHRONO=['eow','ca1','cm','iron','im2','hulk','thor','avg','tdw','im3','tws
 let sortMode='release';
 let showTV=false;
 try{showTV=localStorage.getItem('doomsday-tv-v1')==='1'}catch(e){}
-let hiddenTV={};
-try{hiddenTV=JSON.parse(localStorage.getItem('doomsday-hidden-v1')||'{}')||{}}catch(e){hiddenTV={}}
+let hiddenTV=null;
+try{hiddenTV=JSON.parse(localStorage.getItem('doomsday-hidden-v1')||'null')}catch(e){hiddenTV=null}
+if(!hiddenTV||typeof hiddenTV!=='object')hiddenTV={xm97:true,xm97b:true,shehulk:true,msm:true};
 function saveHidden(){try{localStorage.setItem('doomsday-hidden-v1',JSON.stringify(hiddenTV))}catch(e){}}
 function buildFull(){
 flist.innerHTML='';
@@ -272,7 +273,7 @@ groups.forEach(([ph,films])=>{
     const tags=(eps?'<span class="tag tv">TV</span>':'');
     li.innerHTML='<label><input type="checkbox" id="f-'+id+'">'+(sortMode==='story'?'<span class="n">'+String(i+1).padStart(2,'0')+'</span>':'')+'<span class="ft"></span>'+tags+'<span class="fm">'+y+' &middot; '+(eps?eps+' eps &middot; ':'')+fmt(m)+'</span></label>';
     li.querySelector('.ft').textContent=t;
-    if(eps){const hb=document.createElement('button');hb.type='button';hb.className='hidebtn';hb.textContent='Hide';hb.setAttribute('aria-label','Hide '+t);hb.addEventListener('click',()=>{hiddenTV[id]=true;saveHidden();buildFull()});li.appendChild(hb)}
+    {const hb=document.createElement('button');hb.type='button';hb.className='hidebtn';hb.textContent='Hide';hb.setAttribute('aria-label','Hide '+t);hb.addEventListener('click',()=>{hiddenTV[id]=true;saveHidden();buildFull()});li.appendChild(hb)}
     ul.appendChild(li);
     li.querySelector('input').addEventListener('change',e=>{
       if(WLIDS.has(id)){checked[id]=e.target.checked;const w=document.getElementById('c-'+id);if(w)w.checked=e.target.checked;save();render()}
@@ -287,7 +288,7 @@ renderFull();
 function renderHidden(){
   const ids=Object.keys(hiddenTV).filter(k=>hiddenTV[k]&&FLAT[k]);
   document.getElementById('hidden-box').hidden=!ids.length;
-  document.getElementById('hidden-sum').textContent='Hidden shows ('+ids.length+')';
+  document.getElementById('hidden-sum').textContent='Hidden titles ('+ids.length+')';
   const ul=document.getElementById('hidden-list');ul.innerHTML='';
   ids.forEach(id=>{
     const li=document.createElement('li');

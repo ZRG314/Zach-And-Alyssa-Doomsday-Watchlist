@@ -256,7 +256,7 @@ groups.forEach(([ph,films])=>{
   const ul=document.createElement('ul');ul.className='flist';
   films.forEach(([id,t,y,m,sn,eps],i)=>{
     const li=document.createElement('li');li.className='frow';
-    const tags=(eps?'<span class="tag tv">TV</span>':'')+(WLIDS.has(id)?'<span class="tag">Watchlist</span>':'')+(OPTIDS.has(id)?'<span class="tag opt">Optional</span>':'')+(SKIPIDS.has(id)?'<span class="tag opt">Skipped</span>':'');
+    const tags=(eps?'<span class="tag tv">TV</span>':'')+(OPTIDS.has(id)?'<span class="tag opt">Optional</span>':'');
     li.innerHTML='<label><input type="checkbox" id="f-'+id+'">'+(sortMode==='story'?'<span class="n">'+String(i+1).padStart(2,'0')+'</span>':'')+'<span class="ft"></span>'+tags+'<span class="fm">'+y+' &middot; '+(eps?eps+' eps':fmt(m))+'</span></label>';
     li.querySelector('.ft').textContent=t;
     ul.appendChild(li);

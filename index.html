@@ -77,6 +77,9 @@ h1 span{color:var(--gold)}
 .sbtn{font:700 15px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--panel);border:2px solid var(--line);padding:6px 14px;cursor:pointer}
 .tvtoggle{display:flex;gap:8px;align-items:center;cursor:pointer;margin-left:auto}
 .tvtoggle input{width:20px;height:20px;accent-color:var(--red);cursor:pointer}
+.hidebtn{font:700 14px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:none;border:2px solid var(--line);padding:4px 12px;margin-right:12px;cursor:pointer;flex:none}
+.hidebtn:hover{color:var(--ink);border-color:var(--muted)}
+.hidebtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sbtn:hover{color:var(--ink)}
 .sbtn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .sbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -88,9 +91,9 @@ h1 span{color:var(--gold)}
 .tab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .phase{font:400 22px var(--display);letter-spacing:.06em;text-transform:uppercase;margin:28px 0 10px;color:var(--gold)}
 .flist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.frow{background:var(--panel);border:2px solid var(--line);border-left:6px solid var(--red)}
+.frow{display:flex;align-items:center;background:var(--panel);border:2px solid var(--line);border-left:6px solid var(--red)}
 .frow.on{border-left-color:var(--green);opacity:.8}
-.frow label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;cursor:pointer}
+.frow label{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;cursor:pointer}
 .frow input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border:3px solid var(--ink);background:var(--bg);display:grid;place-content:center;cursor:pointer;flex:none}
 .frow input::after{content:"";width:12px;height:6px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
 .frow input:checked{background:var(--green);border-color:var(--green)}
@@ -161,6 +164,7 @@ details ul.done{list-style:none;padding:0}
     <label class="tvtoggle" for="tv-on"><input type="checkbox" id="tv-on"> Show TV shows</label>
   </div>
   <div id="flist"></div>
+  <details id="hidden-box" hidden style="margin-top:24px"><summary id="hidden-sum">Hidden shows (0)</summary><ul class="done" id="hidden-list"></ul></details>
   <p class="note" style="margin:28px 0 64px">Every MCU movie and Disney+ series, sorted by release order or by in-universe chronological order. Show hours are season totals from marvelwatchlist.com. I Am Groot and The Daily Bugle are left out because they're short clips. Runtimes are approximate, and Brand New Day's comes from theater listings. Checks here and on the Watchlist tab stay in sync.</p>
 </section>
 <script>
@@ -254,17 +258,21 @@ const CHRONO=['eow','ca1','cm','iron','im2','hulk','thor','avg','tdw','im3','tws
 let sortMode='release';
 let showTV=false;
 try{showTV=localStorage.getItem('doomsday-tv-v1')==='1'}catch(e){}
+let hiddenTV={};
+try{hiddenTV=JSON.parse(localStorage.getItem('doomsday-hidden-v1')||'{}')||{}}catch(e){hiddenTV={}}
+function saveHidden(){try{localStorage.setItem('doomsday-hidden-v1',JSON.stringify(hiddenTV))}catch(e){}}
 function buildFull(){
 flist.innerHTML='';
 const groups=sortMode==='release'?FULL:[['Chronological order',CHRONO.map(id=>FLAT[id])]];
 groups.forEach(([ph,films])=>{
   if(sortMode==='release'){const h=document.createElement('h3');h.className='phase';h.textContent=ph;flist.appendChild(h)}
   const ul=document.createElement('ul');ul.className='flist';
-  films.filter(f=>showTV||!f[5]).forEach(([id,t,y,m,sn,eps],i)=>{
+  films.filter(f=>(showTV||!f[5])&&!hiddenTV[f[0]]).forEach(([id,t,y,m,sn,eps],i)=>{
     const li=document.createElement('li');li.className='frow';
     const tags=(eps?'<span class="tag tv">TV</span>':'');
     li.innerHTML='<label><input type="checkbox" id="f-'+id+'">'+(sortMode==='story'?'<span class="n">'+String(i+1).padStart(2,'0')+'</span>':'')+'<span class="ft"></span>'+tags+'<span class="fm">'+y+' &middot; '+(eps?eps+' eps &middot; ':'')+fmt(m)+'</span></label>';
     li.querySelector('.ft').textContent=t;
+    if(eps){const hb=document.createElement('button');hb.type='button';hb.className='hidebtn';hb.textContent='Hide';hb.setAttribute('aria-label','Hide '+t);hb.addEventListener('click',()=>{hiddenTV[id]=true;saveHidden();buildFull()});li.appendChild(hb)}
     ul.appendChild(li);
     li.querySelector('input').addEventListener('change',e=>{
       if(WLIDS.has(id)){checked[id]=e.target.checked;const w=document.getElementById('c-'+id);if(w)w.checked=e.target.checked;save();render()}
@@ -273,7 +281,21 @@ groups.forEach(([ph,films])=>{
   });
   flist.appendChild(ul);
 });
+renderHidden();
 renderFull();
+}
+function renderHidden(){
+  const ids=Object.keys(hiddenTV).filter(k=>hiddenTV[k]&&FLAT[k]);
+  document.getElementById('hidden-box').hidden=!ids.length;
+  document.getElementById('hidden-sum').textContent='Hidden shows ('+ids.length+')';
+  const ul=document.getElementById('hidden-list');ul.innerHTML='';
+  ids.forEach(id=>{
+    const li=document.createElement('li');
+    const sp=document.createElement('span');sp.textContent=FLAT[id][1];
+    const b=document.createElement('button');b.type='button';b.className='hidebtn';b.textContent='Restore';b.setAttribute('aria-label','Restore '+FLAT[id][1]);
+    b.addEventListener('click',()=>{delete hiddenTV[id];saveHidden();buildFull()});
+    li.appendChild(sp);li.appendChild(b);ul.appendChild(li);
+  });
 }
 function setSort(mode){
   sortMode=mode;
@@ -286,6 +308,7 @@ function setSort(mode){
 function renderFull(){
   let n=0,d=0,mins=0,sn=0,sd=0,tmins=0,smins=0,stmins=0;
   FULL.forEach(p=>p[1].forEach(([id,t,y,m,seen,eps])=>{
+    if(hiddenTV[id])return;
     const on=WLIDS.has(id)?!!checked[id]:!!fchecked[id];
     const cb=document.getElementById('f-'+id);
     if(cb){cb.checked=on;cb.closest('.frow').classList.toggle('on',on)}

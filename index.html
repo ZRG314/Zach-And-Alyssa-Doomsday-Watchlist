@@ -149,7 +149,8 @@ details ul.done{list-style:none;padding:0}
 </section>
 <section class="wrap" id="sec-full" role="tabpanel" hidden>
   <div class="stat" aria-live="polite">
-    <div class="stat-row"><span><b id="fdone">0</b> of <b id="ftotal">0</b> movies seen</span><span><b id="sdone">0</b> of <b id="stotal">0</b> shows seen</span><span><b id="fhrs">0h</b> of movies watched</span></div>
+    <div class="stat-row"><span>Movies <b id="fdone">0</b> of <b id="ftotal">0</b> seen</span><span><b id="fhrs">0h</b> of <b id="fhrstot">0h</b></span></div>
+    <div class="stat-row"><span>Shows <b id="sdone">0</b> of <b id="stotal">0</b> seen</span><span><b id="shrs">0h</b> of <b id="shrstot">0h</b></span></div>
     <div class="bar" role="progressbar" aria-label="Full MCU progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fbarwrap"><i id="ffill"></i></div>
   </div>
   <div class="sortbar" role="group" aria-label="Sort order"><span>Sort by</span>
@@ -157,7 +158,7 @@ details ul.done{list-style:none;padding:0}
     <button class="sbtn" id="sort-story" type="button" aria-pressed="false">Story order</button>
   </div>
   <div id="flist"></div>
-  <p class="note" style="margin:28px 0 64px">Every MCU movie and Disney+ series, sorted by release order or by in-universe story order. Hours count movies only, since shows list episode counts instead. I Am Groot and The Daily Bugle are left out because they're short clips. Runtimes are approximate, and Brand New Day's comes from theater listings. Checks here and on the Watchlist tab stay in sync.</p>
+  <p class="note" style="margin:28px 0 64px">Every MCU movie and Disney+ series, sorted by release order or by in-universe story order. Show hours are season totals from marvelwatchlist.com. I Am Groot and The Daily Bugle are left out because they're short clips. Runtimes are approximate, and Brand New Day's comes from theater listings. Checks here and on the Watchlist tab stay in sync.</p>
 </section>
 <script>
 const ALL=[
@@ -231,9 +232,9 @@ const FULL=[
 ['Phase 1',[['iron','Iron Man',2008,126,1],['hulk','The Incredible Hulk',2008,112,0],['im2','Iron Man 2',2010,124,1],['thor','Thor',2011,115,1],['ca1','Captain America: The First Avenger',2011,124,1],['avg','The Avengers',2012,143,1]]],
 ['Phase 2',[['im3','Iron Man 3',2013,130,1],['tdw','Thor: The Dark World',2013,112,1],['tws','Captain America: The Winter Soldier',2014,136,1],['gotg1','Guardians of the Galaxy',2014,121,1],['aou','Avengers: Age of Ultron',2015,141,1],['ant','Ant-Man',2015,117,1]]],
 ['Phase 3',[['cw','Captain America: Civil War',2016,147,1],['ds','Doctor Strange',2016,115,1],['gotg2','Guardians of the Galaxy Vol. 2',2017,136,0],['sh','Spider-Man: Homecoming',2017,133,0],['rag','Thor: Ragnarok',2017,130,1],['bp','Black Panther',2018,134,0],['iw','Avengers: Infinity War',2018,149,0],['aw','Ant-Man and the Wasp',2018,118,0],['cm','Captain Marvel',2019,123,0],['eg','Avengers: Endgame',2019,181,0],['ffh','Spider-Man: Far From Home',2019,129,0]]],
-['Phase 4',[['wv','WandaVision',2021,0,0,9],['fws','The Falcon and the Winter Soldier',2021,0,0,6],['loki','Loki, season 1',2021,0,0,6],['bw','Black Widow',2021,134,0],['wi1','What If...?, season 1',2021,0,0,9],['sc','Shang-Chi and the Legend of the Ten Rings',2021,132,1],['et','Eternals',2021,156,0],['hawk','Hawkeye',2021,0,0,6],['nwh','Spider-Man: No Way Home',2021,148,0],['moon','Moon Knight',2022,0,0,6],['mom','Doctor Strange in the Multiverse of Madness',2022,126,0],['msm','Ms. Marvel',2022,0,0,6],['tlt','Thor: Love and Thunder',2022,119,0],['shehulk','She-Hulk: Attorney at Law',2022,0,0,9],['wf','Black Panther: Wakanda Forever',2022,161,0]]],
-['Phase 5',[['aq','Ant-Man and the Wasp: Quantumania',2023,125,0],['gotg3','Guardians of the Galaxy Vol. 3',2023,150,0],['si','Secret Invasion',2023,0,0,6],['loki2','Loki, season 2',2023,0,0,6],['mv','The Marvels',2023,105,0],['wi2','What If...?, season 2',2023,0,0,9],['echo','Echo',2024,0,0,5],['xm97',"X-Men '97, season 1",2024,0,0,10],['dw','Deadpool & Wolverine',2024,128,0],['agatha','Agatha All Along',2024,0,0,9],['wi3','What If...?, season 3',2024,0,0,8],['yfn','Your Friendly Neighborhood Spider-Man',2025,0,0,10],['bnw','Captain America: Brave New World',2025,118,0],['ddba1','Daredevil: Born Again, season 1',2025,0,0,9],['tb','Thunderbolts*',2025,127,0],['ironheart','Ironheart',2025,0,0,6]]],
-['Phase 6',[['f4','The Fantastic Four: First Steps',2025,115,0],['eow','Eyes of Wakanda',2025,0,0,4],['mz','Marvel Zombies',2025,0,0,4],['wm','Wonder Man',2026,0,0,8],['ddba2','Daredevil: Born Again, season 2',2026,0,0,8],['xm97b',"X-Men '97, season 2",2026,0,0,9],['bnd','Spider-Man: Brand New Day',2026,150,0],['vq','VisionQuest',2026,0,0,8]]]
+['Phase 4',[['wv','WandaVision',2021,324,0,9],['fws','The Falcon and the Winter Soldier',2021,300,0,6],['loki','Loki, season 1',2021,288,0,6],['bw','Black Widow',2021,134,0],['wi1','What If...?, season 1',2021,282,0,9],['sc','Shang-Chi and the Legend of the Ten Rings',2021,132,1],['et','Eternals',2021,156,0],['hawk','Hawkeye',2021,282,0,6],['nwh','Spider-Man: No Way Home',2021,148,0],['moon','Moon Knight',2022,288,0,6],['mom','Doctor Strange in the Multiverse of Madness',2022,126,0],['msm','Ms. Marvel',2022,270,0,6],['tlt','Thor: Love and Thunder',2022,119,0],['shehulk','She-Hulk: Attorney at Law',2022,312,0,9],['wf','Black Panther: Wakanda Forever',2022,161,0]]],
+['Phase 5',[['aq','Ant-Man and the Wasp: Quantumania',2023,125,0],['gotg3','Guardians of the Galaxy Vol. 3',2023,150,0],['si','Secret Invasion',2023,258,0,6],['loki2','Loki, season 2',2023,300,0,6],['mv','The Marvels',2023,105,0],['wi2','What If...?, season 2',2023,270,0,9],['echo','Echo',2024,204,0,5],['xm97',"X-Men '97, season 1",2024,318,0,10],['dw','Deadpool & Wolverine',2024,128,0],['agatha','Agatha All Along',2024,378,0,9],['wi3','What If...?, season 3',2024,234,0,8],['yfn','Your Friendly Neighborhood Spider-Man',2025,318,0,10],['bnw','Captain America: Brave New World',2025,118,0],['ddba1','Daredevil: Born Again, season 1',2025,432,0,9],['tb','Thunderbolts*',2025,127,0],['ironheart','Ironheart',2025,288,0,6]]],
+['Phase 6',[['f4','The Fantastic Four: First Steps',2025,115,0],['eow','Eyes of Wakanda',2025,126,0,4],['mz','Marvel Zombies',2025,126,0,4],['wm','Wonder Man',2026,252,0,8],['ddba2','Daredevil: Born Again, season 2',2026,390,0,8],['xm97b',"X-Men '97, season 2",2026,264,0,9],['bnd','Spider-Man: Brand New Day',2026,150,0],['vq','VisionQuest',2026,360,0,8]]]
 ];
 const WLIDS=new Set(ITEMS.map(x=>x.id));
 const SKIPIDS=new Set(ALL.filter(x=>x.skip).map(x=>x.id));
@@ -257,7 +258,7 @@ groups.forEach(([ph,films])=>{
   films.forEach(([id,t,y,m,sn,eps],i)=>{
     const li=document.createElement('li');li.className='frow';
     const tags=(eps?'<span class="tag tv">TV</span>':'')+(OPTIDS.has(id)?'<span class="tag opt">Optional</span>':'');
-    li.innerHTML='<label><input type="checkbox" id="f-'+id+'">'+(sortMode==='story'?'<span class="n">'+String(i+1).padStart(2,'0')+'</span>':'')+'<span class="ft"></span>'+tags+'<span class="fm">'+y+' &middot; '+(eps?eps+' eps':fmt(m))+'</span></label>';
+    li.innerHTML='<label><input type="checkbox" id="f-'+id+'">'+(sortMode==='story'?'<span class="n">'+String(i+1).padStart(2,'0')+'</span>':'')+'<span class="ft"></span>'+tags+'<span class="fm">'+y+' &middot; '+(eps?eps+' eps &middot; ':'')+fmt(m)+'</span></label>';
     li.querySelector('.ft').textContent=t;
     ul.appendChild(li);
     li.querySelector('input').addEventListener('change',e=>{
@@ -278,19 +279,23 @@ function setSort(mode){
   buildFull();
 }
 function renderFull(){
-  let n=0,d=0,mins=0,sn=0,sd=0;
+  let n=0,d=0,mins=0,sn=0,sd=0,tmins=0,smins=0,stmins=0;
   FULL.forEach(p=>p[1].forEach(([id,t,y,m,seen,eps])=>{
     const on=WLIDS.has(id)?!!checked[id]:!!fchecked[id];
     const cb=document.getElementById('f-'+id);
     cb.checked=on;cb.closest('.frow').classList.toggle('on',on);
-    if(eps){sn++;if(on)sd++}else{n++;if(on){d++;mins+=m}}
+    if(eps){sn++;stmins+=m;if(on){sd++;smins+=m}}else{n++;tmins+=m;if(on){d++;mins+=m}}
   }));
   document.getElementById('sdone').textContent=sd;
   document.getElementById('stotal').textContent=sn;
   document.getElementById('fdone').textContent=d;
   document.getElementById('ftotal').textContent=n;
   document.getElementById('fhrs').textContent=fmt(mins);
-  const p=n?Math.round(d/n*100):0;
+  document.getElementById('fhrstot').textContent=fmt(tmins);
+  document.getElementById('shrs').textContent=fmt(smins);
+  document.getElementById('shrstot').textContent=fmt(stmins);
+  const all=tmins+stmins;
+  const p=all?Math.round((mins+smins)/all*100):0;
   document.getElementById('ffill').style.width=p+'%';
   document.getElementById('fbarwrap').setAttribute('aria-valuenow',p);
 }

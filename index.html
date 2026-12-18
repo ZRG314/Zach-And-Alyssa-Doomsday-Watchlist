@@ -73,6 +73,12 @@ h1 span{color:var(--gold)}
 .tag.opt{background:var(--line);color:var(--ink)}
 [hidden]{display:none!important}
 .tag.tv{background:var(--red);color:#fff}
+.sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font:600 16px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sbtn{font:700 15px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--panel);border:2px solid var(--line);padding:6px 14px;cursor:pointer}
+.sbtn:hover{color:var(--ink)}
+.sbtn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.frow .n{min-width:1.6em}
 .tabs{display:flex;gap:8px;margin:0 0 24px}
 .tab{font:400 22px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--panel);border:2px solid var(--line);padding:10px 26px 10px 20px;cursor:pointer;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);transition:color .15s,background .15s}
 .tab:hover{color:var(--ink)}
@@ -146,8 +152,12 @@ details ul.done{list-style:none;padding:0}
     <div class="stat-row"><span><b id="fdone">0</b> of <b id="ftotal">0</b> movies seen</span><span><b id="sdone">0</b> of <b id="stotal">0</b> shows seen</span><span><b id="fhrs">0h</b> of movies watched</span></div>
     <div class="bar" role="progressbar" aria-label="Full MCU progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fbarwrap"><i id="ffill"></i></div>
   </div>
+  <div class="sortbar" role="group" aria-label="Sort order"><span>Sort by</span>
+    <button class="sbtn on" id="sort-release" type="button" aria-pressed="true">Release order</button>
+    <button class="sbtn" id="sort-story" type="button" aria-pressed="false">Story order</button>
+  </div>
   <div id="flist"></div>
-  <p class="note" style="margin:28px 0 64px">Every MCU movie and Disney+ series in release order. Hours count movies only, since shows list episode counts instead. I Am Groot and The Daily Bugle are left out because they're short clips. Runtimes are approximate, and Brand New Day's comes from theater listings. Checks here and on the Watchlist tab stay in sync.</p>
+  <p class="note" style="margin:28px 0 64px">Every MCU movie and Disney+ series, sorted by release order or by in-universe story order. Hours count movies only, since shows list episode counts instead. I Am Groot and The Daily Bugle are left out because they're short clips. Runtimes are approximate, and Brand New Day's comes from theater listings. Checks here and on the Watchlist tab stay in sync.</p>
 </section>
 <script>
 const ALL=[
@@ -234,13 +244,20 @@ let fchecked=null;
 try{fchecked=JSON.parse(localStorage.getItem(FKEY)||'null')}catch(e){fchecked=null}
 if(!fchecked||typeof fchecked!=='object'){fchecked={};FULL.forEach(p=>p[1].forEach(f=>{if(f[4])fchecked[f[0]]=true}))}
 const flist=document.getElementById('flist');
-FULL.forEach(([ph,films])=>{
-  const h=document.createElement('h3');h.className='phase';h.textContent=ph;flist.appendChild(h);
+const FLAT={};FULL.forEach(([ph,fs])=>fs.forEach(f=>{FLAT[f[0]]=f}));
+/* In-universe story order, following marvelwatchorder.com's chronological list (one-shots and clip shows left out). */
+const CHRONO=['eow','ca1','cm','iron','im2','hulk','thor','avg','tdw','im3','tws','gotg1','gotg2','aou','ant','cw','bw','bp','sh','ds','rag','aw','iw','eg','loki','wi1','mz','wv','sc','fws','ffh','et','nwh','mom','hawk','moon','wf','echo','shehulk','msm','tlt','ironheart','aq','gotg3','si','mv','loki2','wi2','dw','agatha','wi3','ddba1','bnw','tb','f4','wm','ddba2','bnd','vq','xm97','xm97b','yfn'];
+let sortMode='release';
+function buildFull(){
+flist.innerHTML='';
+const groups=sortMode==='release'?FULL:[['Story order',CHRONO.map(id=>FLAT[id])]];
+groups.forEach(([ph,films])=>{
+  if(sortMode==='release'){const h=document.createElement('h3');h.className='phase';h.textContent=ph;flist.appendChild(h)}
   const ul=document.createElement('ul');ul.className='flist';
-  films.forEach(([id,t,y,m,sn,eps])=>{
+  films.forEach(([id,t,y,m,sn,eps],i)=>{
     const li=document.createElement('li');li.className='frow';
     const tags=(eps?'<span class="tag tv">TV</span>':'')+(WLIDS.has(id)?'<span class="tag">Watchlist</span>':'')+(OPTIDS.has(id)?'<span class="tag opt">Optional</span>':'')+(SKIPIDS.has(id)?'<span class="tag opt">Skipped</span>':'');
-    li.innerHTML='<label><input type="checkbox" id="f-'+id+'"><span class="ft"></span>'+tags+'<span class="fm">'+y+' &middot; '+(eps?eps+' eps':fmt(m))+'</span></label>';
+    li.innerHTML='<label><input type="checkbox" id="f-'+id+'">'+(sortMode==='story'?'<span class="n">'+String(i+1).padStart(2,'0')+'</span>':'')+'<span class="ft"></span>'+tags+'<span class="fm">'+y+' &middot; '+(eps?eps+' eps':fmt(m))+'</span></label>';
     li.querySelector('.ft').textContent=t;
     ul.appendChild(li);
     li.querySelector('input').addEventListener('change',e=>{
@@ -250,6 +267,16 @@ FULL.forEach(([ph,films])=>{
   });
   flist.appendChild(ul);
 });
+renderFull();
+}
+function setSort(mode){
+  sortMode=mode;
+  [['release','sort-release'],['story','sort-story']].forEach(([k,bid])=>{
+    const b=document.getElementById(bid);
+    b.classList.toggle('on',k===mode);b.setAttribute('aria-pressed',k===mode?'true':'false');
+  });
+  buildFull();
+}
 function renderFull(){
   let n=0,d=0,mins=0,sn=0,sd=0;
   FULL.forEach(p=>p[1].forEach(([id,t,y,m,seen,eps])=>{
@@ -277,6 +304,9 @@ function showTab(name){
     b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');
   });
 }
+document.getElementById('sort-release').addEventListener('click',()=>setSort('release'));
+document.getElementById('sort-story').addEventListener('click',()=>setSort('story'));
+buildFull();
 document.getElementById('tab-watch').addEventListener('click',()=>showTab('watch'));
 document.getElementById('tab-full').addEventListener('click',()=>showTab('full'));
 function start(data){

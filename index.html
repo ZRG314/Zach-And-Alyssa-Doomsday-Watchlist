@@ -158,7 +158,7 @@ details ul.done{list-style:none;padding:0}
   <div class="sortbar" role="group" aria-label="Sort order"><span>Sort by</span>
     <button class="sbtn on" id="sort-release" type="button" aria-pressed="true">Release order</button>
     <button class="sbtn" id="sort-story" type="button" aria-pressed="false">Story order</button>
-    <label class="tvtoggle" for="tv-on"><input type="checkbox" id="tv-on" checked> Show TV shows</label>
+    <label class="tvtoggle" for="tv-on"><input type="checkbox" id="tv-on"> Show TV shows</label>
   </div>
   <div id="flist"></div>
   <p class="note" style="margin:28px 0 64px">Every MCU movie and Disney+ series, sorted by release order or by in-universe story order. Show hours are season totals from marvelwatchlist.com. I Am Groot and The Daily Bugle are left out because they're short clips. Runtimes are approximate, and Brand New Day's comes from theater listings. Checks here and on the Watchlist tab stay in sync.</p>
@@ -252,8 +252,8 @@ const FLAT={};FULL.forEach(([ph,fs])=>fs.forEach(f=>{FLAT[f[0]]=f}));
 /* In-universe story order, following marvelwatchorder.com's chronological list (one-shots and clip shows left out). */
 const CHRONO=['eow','ca1','cm','iron','im2','hulk','thor','avg','tdw','im3','tws','gotg1','gotg2','aou','ant','cw','bw','bp','sh','ds','rag','aw','iw','eg','loki','wi1','mz','wv','sc','fws','ffh','et','nwh','mom','hawk','moon','wf','echo','shehulk','msm','tlt','ironheart','aq','gotg3','si','mv','loki2','wi2','dw','agatha','wi3','ddba1','bnw','tb','f4','wm','ddba2','bnd','vq','xm97','xm97b','yfn'];
 let sortMode='release';
-let showTV=true;
-try{showTV=localStorage.getItem('doomsday-tv-v1')!=='0'}catch(e){}
+let showTV=false;
+try{showTV=localStorage.getItem('doomsday-tv-v1')==='1'}catch(e){}
 function buildFull(){
 flist.innerHTML='';
 const groups=sortMode==='release'?FULL:[['Story order',CHRONO.map(id=>FLAT[id])]];

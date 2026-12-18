@@ -62,6 +62,7 @@ h1 span{color:var(--gold)}
 .meta{display:block;margin-top:2px;font:600 16px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-variant-numeric:tabular-nums}
 .why{margin:6px 0 0;font-size:16px;color:var(--muted)}
 .tag{font:700 13px var(--cond);letter-spacing:.14em;text-transform:uppercase;padding:2px 10px;background:var(--gold);color:#111;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.tag.opt{background:var(--line);color:var(--ink)}
 .item.skip{background:transparent;border-style:dashed;border-left:8px dashed var(--line);opacity:.55}
 .item.skip:hover{transform:none;background:transparent}
 .srow{display:grid;grid-template-columns:34px 1fr;gap:16px;padding:12px 18px;align-items:center}
@@ -114,15 +115,15 @@ details ul.done{list-style:none;padding:0}
 </section>
 <script>
 const ALL=[
-{id:'gotg2',t:'Guardians of the Galaxy Vol. 2',y:2017,m:136,why:'Not on Marvel\'s list, but it sits in your release-order gap before Infinity War.',tag:'Tonight'},
-{id:'sh',t:'Spider-Man: Homecoming',y:2017,m:133,why:'The first Spider-Man solo film in the MCU. Added so No Way Home makes sense.'},
-{id:'bp',t:'Black Panther',y:2018,m:134,why:'Added so Wakanda Forever makes sense.'},
+{id:'gotg2',t:'Guardians of the Galaxy Vol. 2',y:2017,m:136,why:'Not on Marvel\'s list, but it sits in your release-order gap before Infinity War.',tag:'Tonight',opt:1},
+{id:'sh',t:'Spider-Man: Homecoming',y:2017,m:133,why:'The first Spider-Man solo film in the MCU. Added so No Way Home makes sense.',opt:1},
+{id:'bp',t:'Black Panther',y:2018,m:134,why:'Added so Wakanda Forever makes sense.',opt:1},
 {id:'iw',t:'Avengers: Infinity War',y:2018,m:149,why:'The first time every MCU group fights one enemy.'},
 {id:'aw',t:'Ant-Man and the Wasp',y:2018,skip:1},
 {id:'cm',t:'Captain Marvel',y:2019,skip:1},
 {id:'eg',t:'Avengers: Endgame Encore',y:2019,m:185,why:'The finale of the Infinity Saga. The re-release adds about four minutes of new Doomsday-related footage. If it isn\'t on Disney+, watch the standard cut (181 min).'},
 {id:'loki',t:'Loki (TV series)',y:2021,skip:1},
-{id:'ffh',t:'Spider-Man: Far From Home',y:2019,m:129,why:'The direct lead-in to No Way Home.'},
+{id:'ffh',t:'Spider-Man: Far From Home',y:2019,m:129,why:'The direct lead-in to No Way Home.',opt:1},
 {id:'nwh',t:'Spider-Man: No Way Home',y:2021,m:148,why:'A multiverse story about torn realities and the cost of mending them.'},
 {id:'mom',t:'Doctor Strange in the Multiverse of Madness',y:2022,m:126,why:'Marvel lists it as Doomsday setup.'},
 {id:'tlt',t:'Thor: Love and Thunder',y:2022,skip:1},
@@ -145,7 +146,7 @@ ALL.forEach(it=>{
   const li=document.createElement('li');li.className='item';li.id='row-'+it.id;
   if(it.skip){li.classList.add('skip');li.innerHTML='<div class="srow"><span class="n">&ndash;</span><span><span class="head"><span class="t"></span><span class="tag">Skipped</span></span><span class="meta">'+it.y+'</span></span></div>';li.querySelector('.t').textContent=it.t;list.appendChild(li);return}
   const i=num++;
-  li.innerHTML='<label for="c-'+it.id+'"><input type="checkbox" id="c-'+it.id+'"><span><span class="head"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t"></span>'+(it.tag?'<span class="tag">'+it.tag+'</span>':'')+'</span><span class="meta">'+it.y+' &middot; '+fmt(it.m)+'</span><p class="why"></p></span></label>';
+  li.innerHTML='<label for="c-'+it.id+'"><input type="checkbox" id="c-'+it.id+'"><span><span class="head"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t"></span>'+(it.tag?'<span class="tag">'+it.tag+'</span>':'')+(it.opt?'<span class="tag opt">Optional</span>':'')+'</span><span class="meta">'+it.y+' &middot; '+fmt(it.m)+'</span><p class="why"></p></span></label>';
   li.querySelector('.t').textContent=it.t;
   li.querySelector('.why').textContent=it.why;
   list.appendChild(li);
